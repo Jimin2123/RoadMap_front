@@ -137,7 +137,7 @@ const SignUpForm: React.FC = () => {
     const newErrors: { [key: string]: string } = {};
 
     if (!form.loginRequest.password || !/^.{8,16}$/.test(form.loginRequest.password)) {
-      newErrors.password = '비밀번호는 8~16자여야 합니다';
+      newErrors['loginRequest.password'] = '비밀번호는 8~16자여야 합니다';
     }
     if (!form.name) newErrors.name = '이름을 입력하세요';
     if (!/^\d{4}-\d{2}-\d{2}$/.test(form.birthDate)) {
@@ -145,14 +145,14 @@ const SignUpForm: React.FC = () => {
     }
 
     if (!form.loginRequest.email.trim()) {
-      newErrors.email = '아이디(이메일)를 입력하세요';
+      newErrors['loginRequest.email'] = '아이디(이메일)를 입력하세요';
     } else if (!/^[\w.-]+@[\w.-]+\.\w+$/.test(form.loginRequest.email)) {
-      newErrors.email = '유효한 이메일 형식이 아닙니다';
+      newErrors['loginRequest.email'] = '유효한 이메일 형식이 아닙니다';
     }
     // 하이픈 제거 후 검증
     const phoneDigits = form.phoneNumber.replace(/[^0-9]/g, '');
     if (!/^\d{10,11}$/.test(phoneDigits)) newErrors.phoneNumber = '휴대폰 번호는 10~11자리여야 합니다';
-    if (!form.addressRequest.address) newErrors.address = '주소를 입력하세요';
+    if (!form.addressRequest.address) newErrors['addressRequest.address'] = '주소를 입력하세요';
 
     return newErrors;
   };
@@ -253,7 +253,7 @@ const SignUpForm: React.FC = () => {
           placeholder="생년월일 (YYYYMMDD)"
           value={form.birthDate}
           onChange={handleBirthDateChange}
-          className={inputClass('birth')}
+          className={inputClass('birthDate')}
         />
         {errors.birthDate && <p className="error-text">{errors.birthDate}</p>}
 
@@ -263,7 +263,7 @@ const SignUpForm: React.FC = () => {
             placeholder="도로명 주소를 입력해 주세요"
             value={form.addressRequest.address}
             readOnly
-            className={inputClass('address')}
+            className={inputClass('addressRequest.address')}
             style={{ flex: 1, paddingRight: '60px' }}
           />
           <input type="hidden" name="addressRequest.addressJibun" value={form.addressRequest.addressJibun} readOnly />
