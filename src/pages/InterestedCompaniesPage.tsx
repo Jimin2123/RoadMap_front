@@ -1,43 +1,19 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FaBuilding, FaArrowRight, FaTrash } from 'react-icons/fa';
 import Header from '../layouts/Header';
 import Footer from '../layouts/Footer';
 import styles from '../styles/MatchingPage.module.css'; // Reuse existing styles for consistency
+import { useBookmarks } from '../hooks/useBookmarks';
 import { JobRecommendationResponse } from '../types/interfaces/diagnosis/response/JobRecommendationResponse';
 
 const InterestedCompaniesPage: React.FC = () => {
   const navigate = useNavigate();
-  const [bookmarkedJobs, setBookmarkedJobs] = useState<JobRecommendationResponse[]>([]);
+  const { bookmarks: bookmarkedJobs, toggleBookmark } = useBookmarks();
 
-  useEffect(() => {
-    try {
-      const savedDetails = localStorage.getItem('bookmarked_jobs_details');
-      if (savedDetails) {
-        setBookmarkedJobs(JSON.parse(savedDetails));
-      }
-    } catch (error) {
-      console.error('Failed to load bookmarked jobs', error);
-    }
-  }, []);
-
-  const handleRemoveBookmark = (e: React.MouseEvent, jobId: string) => {
+  const handleRemoveBookmark = (e: React.MouseEvent, job: JobRecommendationResponse) => {
     e.stopPropagation();
-    const updatedJobs = bookmarkedJobs.filter((job) => job.jobId !== jobId);
-    setBookmarkedJobs(updatedJobs);
-    localStorage.setItem('bookmarked_jobs_details', JSON.stringify(updatedJobs));
-
-    // Also update the ID list to keep them in sync
-    try {
-      const savedIds = localStorage.getItem('job_bookmarks');
-      if (savedIds) {
-        const ids: string[] = JSON.parse(savedIds);
-        const updatedIds = ids.filter((id) => id !== jobId);
-        localStorage.setItem('job_bookmarks', JSON.stringify(updatedIds));
-      }
-    } catch (error) {
-      console.error('Failed to sync bookmark IDs', error);
-    }
+    toggleBookmark(job);
   };
 
   const handleCardClick = (job: JobRecommendationResponse) => {
@@ -76,7 +52,7 @@ const InterestedCompaniesPage: React.FC = () => {
                   <h2 className={styles.companyName}>{job.companyName}</h2>
                   <button
                     className={styles.bookmarkButton}
-                    onClick={(e) => handleRemoveBookmark(e, job.jobId)}
+                    onClick={(e) => handleRemoveBookmark(e, job)}
                     aria-label="삭제"
                     title="관심 기업에서 삭제"
                   >

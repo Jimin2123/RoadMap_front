@@ -53,5 +53,6 @@ export const logoutThunk = createAsyncThunk('auth/logout', async (_, thunkAPI) =
     if (error.response && error.response.data) {
       return thunkAPI.rejectWithValue(error.response.data.message);
     }
+    return thunkAPI.rejectWithValue('로그아웃 요청에 실패했습니다.');
   }
 });

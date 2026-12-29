@@ -4,6 +4,7 @@ import {
   runDiagnosis,
   streamDiagnosisProgress,
   getFinalDiagnosisResult,
+  getLatestDiagnosisResult,
   selectJobManually,
 } from '../../services/diagnosisService';
 import { DiagnosisProgressResponse } from '../../types/interfaces/diagnosis/response/DiagnosisProgressResponse';
@@ -15,6 +16,7 @@ import { NcsAnalysisResponse } from '../../types/interfaces/diagnosis/response/N
 
 interface DiagnosisState {
   status: 'idle' | 'loading' | 'succeeded' | 'failed' | 'awaiting_input';
+  latestStatus: 'idle' | 'loading' | 'done'; // 저장된 마지막 결과를 불러오는 상태
   progress: DiagnosisProgressResponse | null;
   result: DiagnosisResultResponse | null;
   error: string | null;
@@ -25,6 +27,7 @@ interface DiagnosisState {
 
 const initialState: DiagnosisState = {
   status: 'idle',
+  latestStatus: 'idle',
   progress: null,
   result: null,
   error: null,
@@ -381,6 +384,9 @@ export const confirmJobSelection = createAsyncThunk<
   }
 });
 
+/** 서버에 저장된 마지막 진단 결과를 불러옵니다. */
+export const fetchLatestDiagnosis = createAsyncThunk('diagnosis/fetchLatest', getLatestDiagnosisResult);
+
 const diagnosisSlice = createSlice({
   name: 'diagnosis',
   initialState,
@@ -405,6 +411,21 @@ const diagnosisSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
+      .addCase(fetchLatestDiagnosis.pending, (state) => {
+        state.latestStatus = 'loading';
+      })
+      .addCase(fetchLatestDiagnosis.fulfilled, (state, action) => {
+        // 불러오는 사이 로그아웃했거나 새 진단을 시작했다면 결과를 버립니다.
+        if (state.latestStatus !== 'loading') return;
+        state.latestStatus = 'done';
+        if (state.status === 'idle' && action.payload) {
+          state.status = 'succeeded';
+          state.result = action.payload;
+        }
+      })
+      .addCase(fetchLatestDiagnosis.rejected, (state) => {
+        state.latestStatus = 'done';
+      })
       .addCase(startDiagnosis.pending, (state) => {
         state.status = 'loading';
         state.error = null;

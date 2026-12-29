@@ -6,6 +6,8 @@ import Footer from '../layouts/Footer';
 import { YouthPolicyListResponse } from '../types/interfaces/apis/youthPolicy/YouthPolicyListResponse';
 import { getPolicyListService } from '../services/policyService';
 
+const itemsPerPage = 12; // 페이지당 아이템 수
+
 const PolicyPage: React.FC = () => {
   const [policyList, setPolicyList] = useState<YouthPolicyListResponse>();
   const [loading, setLoading] = useState(true);
@@ -13,7 +15,7 @@ const PolicyPage: React.FC = () => {
 
   // 페이징 상태
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 12; // 페이지당 아이템 수
+  const [retryCount, setRetryCount] = useState(0);
 
   const totalPages = policyList ? Math.ceil(policyList.result.pagging.totCount / itemsPerPage) : 0;
   const currentItems = policyList?.result.youthPolicyList || [];
@@ -24,19 +26,30 @@ const PolicyPage: React.FC = () => {
   const endPage = Math.min(startPage + maxPageButtons - 1, totalPages);
 
   useEffect(() => {
-    const init = async () => {
-      const response = await getPolicyListService(currentPage);
+    let ignore = false; // 페이지를 빠르게 넘기면 늦게 온 이전 응답을 버립니다.
 
-      if (response.result) {
+    const init = async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const response = await getPolicyListService(currentPage, itemsPerPage);
+        if (ignore) return;
+        if (!response.result) throw new Error('Empty policy response');
         setPolicyList(response);
-        setLoading(false);
-      } else {
+      } catch (err) {
+        if (ignore) return;
+        console.error('정책 불러오기 실패:', err);
         setError('정책 정보를 불러오는 데 실패했습니다.');
-        setLoading(false);
+      } finally {
+        if (!ignore) setLoading(false);
       }
     };
     init();
-  }, [currentPage]);
+
+    return () => {
+      ignore = true;
+    };
+  }, [currentPage, retryCount]);
 
   const goToPage = (page: number) => {
     if (page < 1 || page > totalPages) return;
@@ -55,7 +68,14 @@ const PolicyPage: React.FC = () => {
 
           <section className="policy-list">
             {loading && <p>불러오는 중...</p>}
-            {error && <p className="error-message">{error}</p>}
+            {error && (
+              <div className="error-message">
+                <p>{error}</p>
+                <button className="page-btn" style={{ width: 'auto' }} onClick={() => setRetryCount((n) => n + 1)}>
+                  다시 시도
+                </button>
+              </div>
+            )}
 
             {!loading && !error && currentItems.length > 0
               ? currentItems.map((policy) => <PolicyCard key={policy.plcyNo} {...policy} />)

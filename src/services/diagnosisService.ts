@@ -196,6 +196,14 @@ export const getFinalDiagnosisResult = async (diagnosisId: number): Promise<Diag
 };
 
 /**
+ * 가장 최근에 완료한 진단 결과를 조회합니다. 완료한 진단이 없으면(204) null을 반환합니다.
+ */
+export const getLatestDiagnosisResult = async (): Promise<DiagnosisResultResponse | null> => {
+  const response = await axiosInstance.get<DiagnosisResultResponse>('/api/v1/diagnosis/result/latest');
+  return response.status === 204 ? null : response.data;
+};
+
+/**
  * Submits the user's manual job selection to continue the diagnosis.
  *
  * Backend endpoint: POST /api/v1/diagnosis/{id}/job-confirmation

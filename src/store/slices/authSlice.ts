@@ -73,9 +73,9 @@ const authSlice = createSlice({
       .addCase(logoutThunk.fulfilled, (state) => {
         authSlice.caseReducers.logout(state); // 상태 초기화
       })
-      .addCase(logoutThunk.rejected, (state, action) => {
-        state.status.login = 'rejected';
-        state.error = action.payload as string;
+      .addCase(logoutThunk.rejected, (state) => {
+        // 서버가 응답하지 않아도 이 브라우저에서는 로그아웃합니다.
+        authSlice.caseReducers.logout(state);
       });
   },
 });

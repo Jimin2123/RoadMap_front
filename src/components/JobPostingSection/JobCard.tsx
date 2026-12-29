@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import styles from './JobCard.module.css';
 import { FaBookmark, FaRegBookmark } from 'react-icons/fa';
 import { filterWholeAreas } from '../../utils/locationUtils';
-import { JobRecommendationResponse } from '../../types/interfaces/diagnosis/response/JobRecommendationResponse';
+import { useBookmarks } from '../../hooks/useBookmarks';
 
 interface JobCardProps {
   jobId: string; // Added jobId
@@ -25,72 +25,29 @@ const JobCard: React.FC<JobCardProps> = ({
   companyLogoUrl,
   url,
 }) => {
-  const [isFavorited, setIsFavorited] = useState(false);
-
-  useEffect(() => {
-    try {
-      const savedBookmarks = localStorage.getItem('job_bookmarks');
-      if (savedBookmarks) {
-        const bookmarks: string[] = JSON.parse(savedBookmarks);
-        setIsFavorited(bookmarks.includes(jobId));
-      }
-    } catch (error) {
-      console.error('Failed to load bookmarks', error);
-    }
-  }, [jobId]);
+  const { isBookmarked, toggleBookmark } = useBookmarks();
+  const isFavorited = isBookmarked(jobId);
 
   const toggleFavorite = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
 
-    const newStatus = !isFavorited;
-    setIsFavorited(newStatus);
-
-    try {
-      // Update IDs
-      const savedBookmarks = localStorage.getItem('job_bookmarks');
-      let bookmarks: string[] = savedBookmarks ? JSON.parse(savedBookmarks) : [];
-
-      if (newStatus) {
-        if (!bookmarks.includes(jobId)) bookmarks.push(jobId);
-      } else {
-        bookmarks = bookmarks.filter((id) => id !== jobId);
-      }
-      localStorage.setItem('job_bookmarks', JSON.stringify(bookmarks));
-
-      // Update Details
-      const savedDetails = localStorage.getItem('bookmarked_jobs_details');
-      let details: JobRecommendationResponse[] = savedDetails ? JSON.parse(savedDetails) : [];
-
-      if (newStatus) {
-        // Construct JobRecommendationResponse object
-        const newJob: JobRecommendationResponse = {
-          jobId: jobId,
-          title: jobTitle,
-          companyName: company,
-          companyLogoUrl: companyLogoUrl,
-          url: url,
-          location: location,
-          experienceLevel: experience,
-          educationLevel: education,
-          jobCode: '',
-          jobName: '',
-          salary: '',
-          expirationTimestamp: '',
-          recommendationReason: '메인 페이지 관심 등록',
-          matchScore: 0,
-        };
-        // Avoid duplicates
-        if (!details.some((item) => item.jobId === jobId)) {
-          details.push(newJob);
-        }
-      } else {
-        details = details.filter((item) => item.jobId !== jobId);
-      }
-      localStorage.setItem('bookmarked_jobs_details', JSON.stringify(details));
-    } catch (error) {
-      console.error('Failed to update bookmarks', error);
-    }
+    toggleBookmark({
+      jobId,
+      title: jobTitle,
+      companyName: company,
+      companyLogoUrl,
+      url,
+      location,
+      experienceLevel: experience,
+      educationLevel: education,
+      jobCode: '',
+      jobName: '',
+      salary: '',
+      expirationTimestamp: '',
+      recommendationReason: '메인 페이지 관심 등록',
+      matchScore: 0,
+    });
   };
 
   // 필터링된 location 생성
