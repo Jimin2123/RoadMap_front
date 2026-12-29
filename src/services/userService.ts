@@ -40,3 +40,11 @@ export const updateProfileService = async (profileRequest: ProfileUpdateRequest)
 
   return data;
 };
+
+export const changePasswordService = async (currentPassword: string, newPassword: string): Promise<void> => {
+  await axiosInstance.put('/api/v1/member/password', { currentPassword, newPassword });
+};
+
+export const withdrawService = async (password: string): Promise<void> => {
+  await axiosInstance.post('/api/v1/member/withdrawal', { password });
+};
