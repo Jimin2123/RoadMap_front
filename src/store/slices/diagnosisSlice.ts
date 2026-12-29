@@ -52,7 +52,7 @@ export const startDiagnosis = createAsyncThunk<
   { rejectValue: string }
 >('diagnosis/start', async (request, { dispatch, rejectWithValue }) => {
   type SseController = ReturnType<typeof streamDiagnosisProgress>;
-  let sseController: SseController | null = null;
+  let sseController = null as SseController | null;
 
   try {
     // Step 1: Start the diagnosis process
@@ -246,7 +246,7 @@ export const confirmJobSelection = createAsyncThunk<
 >('diagnosis/confirmJob', async (request, { dispatch, getState, rejectWithValue }) => {
   const { diagnosisId } = getState().diagnosis;
   type SseController = ReturnType<typeof streamDiagnosisProgress>;
-  let sseController: SseController | null = null;
+  let sseController = null as SseController | null;
 
   if (!diagnosisId) {
     Swal.fire({

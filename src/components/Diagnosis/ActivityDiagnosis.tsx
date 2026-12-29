@@ -10,8 +10,8 @@ const ActivityDiagnosis = () => {
   const described = activities.filter((a) => a.description && a.description.length >= 10).length;
   const uniqueOrgs = [...new Set(activities.map((a) => a.organization))];
   const recent = activities.filter((a) => {
-    const match = a.period.match(/\d{4}/); // 연도 추출
-    return match ? parseInt(match[0]) >= recentThreshold : false;
+    const lastDate = a.period?.endDate ?? a.period?.startDate;
+    return lastDate ? new Date(lastDate).getFullYear() >= recentThreshold : false;
   }).length;
 
   const score = Math.min(100, count * 10 + described * 5 + uniqueOrgs.length * 3 + recent * 5);

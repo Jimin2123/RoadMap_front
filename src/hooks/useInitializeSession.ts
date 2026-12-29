@@ -3,11 +3,19 @@ import { useAppDispatch } from '../store/hooks';
 import { initializeAuth } from './useAuth';
 import { getMember } from './userUser';
 import { getAccessToken } from '../utils/tokenManager';
-import { setInitializeRejected } from '../store/slices/authSlice';
+import { logout, setInitializeRejected } from '../store/slices/authSlice';
+import { SESSION_EXPIRED_EVENT } from '../utils/axiosInstance';
 
 const useInitializeSession = () => {
   const dispatch = useAppDispatch();
   const initialized = useRef(false);
+
+  // 사용 중 세션이 만료되면 로그인 상태를 해제합니다.
+  useEffect(() => {
+    const handleSessionExpired = () => dispatch(logout());
+    window.addEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired);
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired);
+  }, [dispatch]);
 
   useEffect(() => {
     // 세션 스토리지에 토큰이 없으면 초기화를 rejected 상태로 설정
