@@ -20,6 +20,7 @@ const ProfileSettings: React.FC = () => {
     addressJibun: '',
     regionCity: '',
     zonecode: '',
+    sigunguCode: '',
   });
 
   const dispatch = useAppDispatch();
@@ -38,6 +39,7 @@ const ProfileSettings: React.FC = () => {
         addressJibun: member.address?.addressJibun || '',
         regionCity: member.address?.regionCity || '',
         zonecode: member.address?.zonecode || '',
+        sigunguCode: member.address?.sigunguCode || '',
       });
     }
   }, [status.getMember, member]);
@@ -77,6 +79,7 @@ const ProfileSettings: React.FC = () => {
       addressJibun: selectedAddress.jibunAddress,
       regionCity: selectedAddress.sigungu,
       zonecode: selectedAddress.zonecode,
+      sigunguCode: selectedAddress.sigunguCode,
     }));
   };
 
@@ -121,6 +124,7 @@ const ProfileSettings: React.FC = () => {
               addressJibun: form.addressJibun,
               regionCity: form.regionCity,
               zonecode: form.zonecode,
+              sigunguCode: form.sigunguCode || undefined, // 빈 문자열은 서버가 거부함
             }
           : undefined,
       };
