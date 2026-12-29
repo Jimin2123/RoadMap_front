@@ -1,4 +1,4 @@
 export interface PeriodRequest {
-  startDate: Date;
-  endDate: Date;
+  startDate: string; // YYYY-MM-DD
+  endDate: string | null; // 진행 중이면 null
 }

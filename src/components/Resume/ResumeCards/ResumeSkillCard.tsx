@@ -5,10 +5,11 @@ import axiosInstance from '../../../utils/axiosInstance';
 import styles from './ResumeSkillCard.module.css';
 import Card from '../ResumeCard';
 import { FaStar, FaCode } from 'react-icons/fa';
+import { SkillProficiency } from '../../../types/enums/SkillProficiency';
 
 export interface SkillData {
   name: string;
-  proficiency: 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED';
+  proficiency: SkillProficiency;
 }
 
 interface ResumeSkillCardProps {
@@ -128,6 +129,7 @@ const ResumeSkillCard: React.FC<ResumeSkillCardProps> = ({ value, onChange }) =>
 
   const proficiencyLevels: SkillData['proficiency'][] = ['BEGINNER', 'INTERMEDIATE', 'ADVANCED'];
   const getProficiencyValue = (level: SkillData['proficiency']) => {
+    if (level === 'EXPERT') return proficiencyLevels.length; // 별은 3개까지라 전문가도 3개로 표시
     return proficiencyLevels.indexOf(level) + 1;
   };
 

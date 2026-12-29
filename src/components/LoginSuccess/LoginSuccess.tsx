@@ -8,22 +8,7 @@ import { RootState } from '../../state/store';
 import { YouthPolicyItemResponse } from '../../types/interfaces/apis/youthPolicy/YouthPolicyItemResponse';
 import { openExternalUrl } from '../../utils/openExternalUrl';
 import { getPolicyListServiceForMember } from '../../services/policyService';
-import { SkillProficiency } from '../../types/enums/SkillProficiency'; // Add this import
-
-const getProficiencyInKorean = (proficiency: string): string => {
-  switch (proficiency) {
-    case 'BEGINNER':
-      return SkillProficiency.BEGINNER;
-    case 'INTERMEDIATE':
-      return SkillProficiency.INTERMEDIATE;
-    case 'ADVANCED':
-      return SkillProficiency.ADVANCED;
-    case 'EXPERT':
-      return SkillProficiency.EXPERT;
-    default:
-      return proficiency; // Fallback in case of unexpected value
-  }
-};
+import { SKILL_PROFICIENCY_LABEL } from '../../types/enums/SkillProficiency';
 
 const LoginSuccess: React.FC = () => {
   const dispatch = useAppDispatch();
@@ -116,7 +101,7 @@ const LoginSuccess: React.FC = () => {
                 <p className="skills-label">보유중인 스킬셋</p>
                 <div className="skill-tags">
                   {member?.profile.skills.map((skill, index) => {
-                    const koreanProficiency = getProficiencyInKorean(skill.proficiency);
+                    const koreanProficiency = SKILL_PROFICIENCY_LABEL[skill.proficiency];
                     return (
                       <span className="tag" key={index}>
                         <span className="tag-name">{skill.name}</span>

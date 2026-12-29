@@ -102,10 +102,9 @@ const ProfileSettings: React.FC = () => {
       // 프로필 업데이트 요청 - 기존 데이터 유지하면서 업데이트
       const profileRequest = {
         // 기존 프로필 데이터 유지
-        desiredJobCodes:
-          member?.profile?.desiredJob?.map((job) => job.id).filter((id): id is number => id != null) || [],
+        desiredJobCodes: member?.profile?.desiredJob?.map((job) => job.code) ?? [],
         currentJob: member?.profile?.currentJob || '',
-        educationLevel: member?.profile?.educationLevel || '',
+        educationLevel: member?.profile?.educationLevel || undefined, // 빈 문자열은 서버가 거부함
         skills:
           member?.profile?.skills?.map((skill) => ({
             name: skill.name,
