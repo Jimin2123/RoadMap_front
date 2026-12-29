@@ -18,6 +18,7 @@ interface DaumPostcodeData {
   buildingName: string;
   zonecode: string;
   sigungu: string;
+  sigunguCode: string;
   jibunAddress: string;
   [key: string]: unknown;
 }

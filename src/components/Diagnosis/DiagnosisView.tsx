@@ -10,9 +10,10 @@ import { ProfileSkillDTO } from '../../types/interfaces/member/response/ProfileS
 
 interface DiagnosisViewProps {
   result: DiagnosisResultResponse;
+  onRestart: () => void;
 }
 
-const DiagnosisView = ({ result }: DiagnosisViewProps) => {
+const DiagnosisView = ({ result, onRestart }: DiagnosisViewProps) => {
   const jobListRef = useRef<HTMLDivElement>(null);
   const member = useSelector((state: RootState) => state.user.member);
 
@@ -111,6 +112,11 @@ const DiagnosisView = ({ result }: DiagnosisViewProps) => {
           </button>
         </div>
       </section>
+      <div className={styles.restartContainer}>
+        <button className={styles.startButton} onClick={onRestart}>
+          다시 진단하기
+        </button>
+      </div>
     </div>
   );
 };

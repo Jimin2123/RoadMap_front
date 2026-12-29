@@ -4,7 +4,6 @@ import { RootState } from '../state/store';
 import { ProfileRequest } from '../types/interfaces/member/request/ProfileRequest';
 import { IntroCardData } from '../types/interfaces/ResumeData';
 import { EducationLevelType } from '../types/enums/EducationLevelType';
-import { SkillProficiency } from '../types/enums/SkillProficiency';
 import styles from '../styles/JobMatchPage.module.css';
 import { SalaryType } from '../types/enums/SalaryType';
 
@@ -35,14 +34,7 @@ const JobMatchPage: React.FC = () => {
       skills:
         profile?.skills?.map((skill) => ({
           name: skill.name,
-          proficiency:
-            skill.proficiency === '초급'
-              ? SkillProficiency.BEGINNER
-              : skill.proficiency === '중급'
-                ? SkillProficiency.INTERMEDIATE
-                : skill.proficiency === '고급'
-                  ? SkillProficiency.ADVANCED
-                  : SkillProficiency.EXPERT,
+          proficiency: skill.proficiency,
         })) || [],
       currentJob: profile?.currentJob ?? '',
       resume: {
@@ -51,7 +43,7 @@ const JobMatchPage: React.FC = () => {
           school: '',
           major: '',
           gpa: 0,
-          period: { startDate: new Date(), endDate: new Date() },
+          period: { startDate: '', endDate: null },
           status: '',
         },
         projects: resume?.projects || [],

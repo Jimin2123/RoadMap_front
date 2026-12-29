@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { FaBell, FaBars, FaCog } from 'react-icons/fa';
+import { FaBars } from 'react-icons/fa';
 import { Link, useNavigate } from 'react-router-dom';
 import styles from './Header.module.css';
 import DropdownMenuCard from '../components/DropdownMenu/DropdownMenuCard';

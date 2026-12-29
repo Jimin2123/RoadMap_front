@@ -20,6 +20,7 @@ const ProfileSettings: React.FC = () => {
     addressJibun: '',
     regionCity: '',
     zonecode: '',
+    sigunguCode: '',
   });
 
   const dispatch = useAppDispatch();
@@ -38,6 +39,7 @@ const ProfileSettings: React.FC = () => {
         addressJibun: member.address?.addressJibun || '',
         regionCity: member.address?.regionCity || '',
         zonecode: member.address?.zonecode || '',
+        sigunguCode: member.address?.sigunguCode || '',
       });
     }
   }, [status.getMember, member]);
@@ -77,6 +79,7 @@ const ProfileSettings: React.FC = () => {
       addressJibun: selectedAddress.jibunAddress,
       regionCity: selectedAddress.sigungu,
       zonecode: selectedAddress.zonecode,
+      sigunguCode: selectedAddress.sigunguCode,
     }));
   };
 
@@ -102,10 +105,9 @@ const ProfileSettings: React.FC = () => {
       // 프로필 업데이트 요청 - 기존 데이터 유지하면서 업데이트
       const profileRequest = {
         // 기존 프로필 데이터 유지
-        desiredJobCodes:
-          member?.profile?.desiredJob?.map((job) => job.id).filter((id): id is number => id != null) || [],
+        desiredJobCodes: member?.profile?.desiredJob?.map((job) => job.code) ?? [],
         currentJob: member?.profile?.currentJob || '',
-        educationLevel: member?.profile?.educationLevel || '',
+        educationLevel: member?.profile?.educationLevel || undefined, // 빈 문자열은 서버가 거부함
         skills:
           member?.profile?.skills?.map((skill) => ({
             name: skill.name,
@@ -122,6 +124,7 @@ const ProfileSettings: React.FC = () => {
               addressJibun: form.addressJibun,
               regionCity: form.regionCity,
               zonecode: form.zonecode,
+              sigunguCode: form.sigunguCode || undefined, // 빈 문자열은 서버가 거부함
             }
           : undefined,
       };

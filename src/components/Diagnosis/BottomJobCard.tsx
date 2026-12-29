@@ -7,8 +7,9 @@ interface BottomJobCardProps {
 
 const BottomJobCard = ({ job }: BottomJobCardProps) => {
   // Format expiration date
-  const formatDate = (timestamp: string) => {
-    const date = new Date(parseInt(timestamp) * 1000); // Convert seconds to milliseconds
+  const formatDate = (timestamp: string | null) => {
+    const date = new Date(parseInt(timestamp ?? '') * 1000); // Convert seconds to milliseconds
+    if (isNaN(date.getTime())) return '정보 없음';
     return date.toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' });
   };
 
@@ -20,7 +21,7 @@ const BottomJobCard = ({ job }: BottomJobCardProps) => {
       </div>
       <p className={styles.title}>{job.title}</p>
       <div className={styles.info}>
-        <span className={styles.location}>{job.location.replace(/&gt;/g, ' > ')}</span>
+        <span className={styles.location}>{job.location?.replace(/&gt;/g, ' > ')}</span>
         <span className={styles.experience}>{job.experienceLevel}</span>
       </div>
       <p className={styles.recommendationReason}>{job.recommendationReason}</p>

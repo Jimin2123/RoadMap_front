@@ -55,9 +55,13 @@ const userSlice = createSlice({
       })
       .addCase(updateProfile.fulfilled, (state, action) => {
         state.status.getMember = 'fulfilled';
-        // 프로필 업데이트 성공 후 member.profile 부분만 업데이트
         if (state.member) {
           state.member.profile = action.payload;
+          // 응답에는 전화번호와 주소가 없으므로, 저장한 값을 직접 반영합니다.
+          // 빠뜨리면 화면이 예전 값으로 돌아가고 다음 저장 때 그 값이 덮어써집니다.
+          const { phoneNumber, address } = action.meta.arg;
+          if (phoneNumber !== undefined) state.member.phoneNumber = phoneNumber;
+          if (address) state.member.address = { ...state.member.address, ...address };
         }
         alert('프로필이 저장되었습니다.');
       })

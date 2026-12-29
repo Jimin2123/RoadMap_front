@@ -1,27 +1,44 @@
 import React, { useState } from 'react';
+import Swal from 'sweetalert2';
 import './AccountSettings.css';
 import { useAppSelector } from '../../store/hooks';
 import { RootState } from '../../state/store';
+import { changePasswordService } from '../../services/userService';
+import { endSession } from '../../utils/endSession';
+import { getErrorMessage } from '../../utils/getErrorMessage';
 
 const AccountSettings: React.FC = () => {
   const member = useAppSelector((state: RootState) => state.user.member);
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // const isValidPassword = (password: string) => /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d@$!%*?&]{8,}$/.test(password);
-
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    // if (!isValidPassword(newPassword)) {
-    // alert('비밀번호는 최소 8자 이상이며 숫자와 영문을 포함해야 합니다.');
-    // return;
-    // }
+    if (newPassword.length < 8 || newPassword.length > 16) {
+      Swal.fire({ icon: 'warning', title: '확인해주세요', text: '새 비밀번호는 8~16자여야 합니다.' });
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      Swal.fire({ icon: 'warning', title: '확인해주세요', text: '새 비밀번호가 서로 다릅니다.' });
+      return;
+    }
 
-    console.log('계정 설정 저장됨:', {
-      currentPassword,
-      newPassword,
-    });
+    setIsSubmitting(true);
+    try {
+      await changePasswordService(currentPassword, newPassword);
+      await Swal.fire({
+        icon: 'success',
+        title: '비밀번호를 변경했습니다',
+        text: '새 비밀번호로 다시 로그인해주세요.',
+      });
+      endSession('/login');
+    } catch (err) {
+      Swal.fire({ icon: 'error', title: '변경 실패', text: getErrorMessage(err, '비밀번호를 변경하지 못했습니다.') });
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -40,7 +57,8 @@ const AccountSettings: React.FC = () => {
             placeholder="현재 비밀번호 입력"
             value={currentPassword}
             onChange={(e) => setCurrentPassword(e.target.value)}
-            autoComplete="off"
+            autoComplete="current-password"
+            required
           />
         </div>
 
@@ -48,15 +66,28 @@ const AccountSettings: React.FC = () => {
           <label>새 비밀번호</label>
           <input
             type="password"
-            placeholder="새 비밀번호 입력"
+            placeholder="새 비밀번호 입력 (8~16자)"
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
-            autoComplete="off"
+            autoComplete="new-password"
+            required
           />
         </div>
 
-        <button type="submit" className="save-btn">
-          저장하기
+        <div className="form-group">
+          <label>새 비밀번호 확인</label>
+          <input
+            type="password"
+            placeholder="새 비밀번호 다시 입력"
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            autoComplete="new-password"
+            required
+          />
+        </div>
+
+        <button type="submit" className="save-btn" disabled={isSubmitting}>
+          {isSubmitting ? '변경 중...' : '비밀번호 변경'}
         </button>
       </form>
     </div>

@@ -21,7 +21,7 @@ import { PeriodRequest } from '../../types/interfaces/resume/common/PeriodReques
 import { ProfileRequest } from '../../types/interfaces/member/request/ProfileRequest';
 import { SkillRequest } from '../../types/interfaces/member/request/SkillRequest';
 import { EducationLevelType } from '../../types/enums/EducationLevelType';
-import { SkillProficiency } from '../../types/enums/SkillProficiency';
+import Swal from 'sweetalert2';
 import ResumeBasicCard from './ResumeCards/ResumeBasicCard';
 import ResumeIntroCard from './ResumeCards/ResumeIntroCard';
 import ResumeCertCard from './ResumeCards/ResumeCertCard';
@@ -149,19 +149,10 @@ const Resume: React.FC<ResumeProps> = ({ member, onSubmissionSuccess }) => {
           year: cert.year,
         })) ?? [],
       skills:
-        profile?.skills?.map((skill: ProfileSkillDTO) => {
-          // Map SkillProficiency to SkillData proficiency
-          let proficiency: 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED' = 'INTERMEDIATE';
-          const skillProf = String(skill.proficiency);
-          if (skillProf === '초급') proficiency = 'BEGINNER';
-          else if (skillProf === '중급') proficiency = 'INTERMEDIATE';
-          else if (skillProf === '고급' || skillProf === '전문가') proficiency = 'ADVANCED';
-
-          return {
-            name: skill.name,
-            proficiency,
-          };
-        }) || [],
+        profile?.skills?.map((skill: ProfileSkillDTO) => ({
+          name: skill.name,
+          proficiency: skill.proficiency,
+        })) || [],
       careers:
         resume?.careers?.map((career: CareerResponse) => ({
           companyName: career.companyName,
@@ -229,11 +220,20 @@ const Resume: React.FC<ResumeProps> = ({ member, onSubmissionSuccess }) => {
     setInitialized(true);
   }, [member, initialized]);
 
-  const convertPeriodToDate = (period: { startDate: string; endDate: string }): PeriodRequest => {
-    return {
-      startDate: period.startDate ? new Date(period.startDate) : new Date(),
-      endDate: period.endDate ? new Date(period.endDate) : new Date(),
-    };
+  const toPeriodRequest = (period: { startDate: string; endDate: string }): PeriodRequest => ({
+    startDate: period.startDate,
+    endDate: period.endDate || null, // 비어 있으면 진행 중
+  });
+
+  // 시작일은 서버 필수값입니다. 임의로 채우지 않고 어디가 비었는지 알려줍니다.
+  const findMissingStartDate = (): string | undefined => {
+    const periods = [
+      { label: '학력', period: form.education.period },
+      ...form.careers.map((c, i) => ({ label: `경력 ${i + 1}`, period: c.period })),
+      ...form.projects.map((p) => ({ label: `프로젝트 '${p.name}'`, period: p.period })),
+      ...form.activities.map((a) => ({ label: `대외활동 '${a.title}'`, period: a.period })),
+    ];
+    return periods.find(({ period }) => !period.startDate)?.label;
   };
 
   const buildResumeRequest = (): ResumeRequest => {
@@ -242,14 +242,14 @@ const Resume: React.FC<ResumeProps> = ({ member, onSubmissionSuccess }) => {
     const activities: ActivityRequest[] = form.activities.map((activity) => ({
       title: activity.title,
       organization: activity.organization,
-      period: convertPeriodToDate(activity.period),
+      period: toPeriodRequest(activity.period),
       description: activity.description,
     }));
 
     const projects: ProjectRequest[] = form.projects.map((project) => ({
       name: project.name,
       description: project.description,
-      period: convertPeriodToDate(project.period),
+      period: toPeriodRequest(project.period),
       role: project.role,
       url: project.url,
       achievements: project.achievements,
@@ -258,7 +258,7 @@ const Resume: React.FC<ResumeProps> = ({ member, onSubmissionSuccess }) => {
 
     const careers: CareerRequest[] = form.careers.map((career) => ({
       companyName: career.companyName,
-      period: convertPeriodToDate(career.period),
+      period: toPeriodRequest(career.period),
       department: career.department,
       description: career.description,
     }));
@@ -267,7 +267,7 @@ const Resume: React.FC<ResumeProps> = ({ member, onSubmissionSuccess }) => {
       school: form.education.school,
       major: form.education.major,
       gpa: form.education.gpa,
-      period: convertPeriodToDate(form.education.period),
+      period: toPeriodRequest(form.education.period),
       status: form.education.status,
     };
 
@@ -288,7 +288,7 @@ const Resume: React.FC<ResumeProps> = ({ member, onSubmissionSuccess }) => {
     // Convert skills to SkillRequest format
     const skillRequests: SkillRequest[] = form.skills.map((skill) => ({
       name: skill.name,
-      proficiency: skill.proficiency as SkillProficiency,
+      proficiency: skill.proficiency,
     }));
 
     // Get education level from member profile or use default
@@ -297,9 +297,8 @@ const Resume: React.FC<ResumeProps> = ({ member, onSubmissionSuccess }) => {
         EducationLevelType.NO_REQUIREMENT)
       : EducationLevelType.NO_REQUIREMENT;
 
-    // Get desired job codes from member profile or use empty array
-    const desiredJobCodes: number[] =
-      member?.profile?.desiredCapabilities?.map((cap) => Number(cap.code)).filter((c): c is number => !isNaN(c)) ?? [];
+    // 사람인 직무 코드입니다. (desiredCapabilities는 NCS 코드라서 사용하면 안 됩니다)
+    const desiredJobCodes = member?.profile?.desiredJob?.map((job) => job.code) ?? [];
 
     // Build resume request
     const resumeRequest = buildResumeRequest();
@@ -315,6 +314,12 @@ const Resume: React.FC<ResumeProps> = ({ member, onSubmissionSuccess }) => {
   };
 
   const handleSubmit = async () => {
+    const missing = findMissingStartDate();
+    if (missing) {
+      Swal.fire({ icon: 'warning', title: '시작일을 입력해주세요', text: `${missing}의 시작일이 비어 있습니다.` });
+      return;
+    }
+
     const profileRequest = buildProfileRequest();
 
     // 디버깅: 전송되는 데이터 확인

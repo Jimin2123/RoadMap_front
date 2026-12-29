@@ -1,5 +1,5 @@
 export interface SaraminJobDto {
-  id: number;
+  code: number;
   name: string;
   groupName: string;
 }

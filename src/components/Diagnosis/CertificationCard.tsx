@@ -10,7 +10,9 @@ interface CertificationCardProps {
 
 const CertificationCard = ({ certification, className }: CertificationCardProps) => {
   const [isFavorited, setIsFavorited] = useState(false);
-  const difficultyStars = '★'.repeat(certification.difficultyLevel) + '☆'.repeat(5 - certification.difficultyLevel);
+  // AI가 만든 값이라 1~5를 벗어날 수 있고, repeat에 음수가 들어가면 화면 전체가 멈춥니다.
+  const difficulty = Math.min(5, Math.max(0, Math.round(certification.difficultyLevel || 0)));
+  const difficultyStars = '★'.repeat(difficulty) + '☆'.repeat(5 - difficulty);
   const priorityLabel = ['최우선', '높음', '보통', '낮음', '참고'][certification.priority - 1] || '보통';
 
   const toggleFavorite = (e: React.MouseEvent) => {

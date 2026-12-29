@@ -17,6 +17,7 @@ import {
   FaBook,
 } from 'react-icons/fa';
 import { SalaryType } from '../../types/enums/SalaryType';
+import { PeriodResponse } from '../../types/interfaces/resume/response/PeriodResponse';
 interface ResumeViewProps {
   member: MemberResponse;
 }
@@ -45,15 +46,15 @@ const ResumeView: React.FC<ResumeViewProps> = ({ member }) => {
   };
 
   // Period 포맷팅 함수
-  const formatPeriod = (period: { startDate: Date; endDate: Date } | null | undefined): string => {
-    if (!period || !period.startDate || !period.endDate) return '';
+  const formatPeriod = (period: PeriodResponse | null | undefined): string => {
+    if (!period?.startDate) return '';
 
-    const formatDate = (date: Date): string => {
+    const formatDate = (date: string): string => {
       const d = new Date(date);
       return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}`;
     };
 
-    return `${formatDate(period.startDate)} ~ ${formatDate(period.endDate)}`;
+    return `${formatDate(period.startDate)} ~ ${period.endDate ? formatDate(period.endDate) : '현재'}`;
   };
 
   const TABS = [

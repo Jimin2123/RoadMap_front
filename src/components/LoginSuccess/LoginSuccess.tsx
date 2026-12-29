@@ -2,28 +2,16 @@ import { useEffect, useState } from 'react';
 import './LoginSuccess.css';
 import { MdSettings, MdLogout } from 'react-icons/md';
 import { Link } from 'react-router-dom';
+import Swal from 'sweetalert2';
+import certIcon from '../../assets/cert.png';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { logoutThunk } from '../../hooks/useAuth';
 import { RootState } from '../../state/store';
 import { YouthPolicyItemResponse } from '../../types/interfaces/apis/youthPolicy/YouthPolicyItemResponse';
 import { openExternalUrl } from '../../utils/openExternalUrl';
+import { endSession } from '../../utils/endSession';
 import { getPolicyListServiceForMember } from '../../services/policyService';
-import { SkillProficiency } from '../../types/enums/SkillProficiency'; // Add this import
-
-const getProficiencyInKorean = (proficiency: string): string => {
-  switch (proficiency) {
-    case 'BEGINNER':
-      return SkillProficiency.BEGINNER;
-    case 'INTERMEDIATE':
-      return SkillProficiency.INTERMEDIATE;
-    case 'ADVANCED':
-      return SkillProficiency.ADVANCED;
-    case 'EXPERT':
-      return SkillProficiency.EXPERT;
-    default:
-      return proficiency; // Fallback in case of unexpected value
-  }
-};
+import { SKILL_PROFICIENCY_LABEL } from '../../types/enums/SkillProficiency';
 
 const LoginSuccess: React.FC = () => {
   const dispatch = useAppDispatch();
@@ -36,7 +24,13 @@ const LoginSuccess: React.FC = () => {
       await dispatch(logoutThunk()).unwrap();
     } catch (error) {
       console.error('로그아웃 중 오류 발생:', error);
+      await Swal.fire({
+        icon: 'warning',
+        title: '이 브라우저에서만 로그아웃했습니다',
+        text: '서버와 통신하지 못했습니다. 공용 PC라면 브라우저를 모두 닫아주세요.',
+      });
     }
+    endSession('/');
   };
   const [policies, setPolicies] = useState<YouthPolicyItemResponse[]>([]);
   const [loadingPolicies, setLoadingPolicies] = useState(true);
@@ -116,7 +110,7 @@ const LoginSuccess: React.FC = () => {
                 <p className="skills-label">보유중인 스킬셋</p>
                 <div className="skill-tags">
                   {member?.profile.skills.map((skill, index) => {
-                    const koreanProficiency = getProficiencyInKorean(skill.proficiency);
+                    const koreanProficiency = SKILL_PROFICIENCY_LABEL[skill.proficiency];
                     return (
                       <span className="tag" key={index}>
                         <span className="tag-name">{skill.name}</span>
@@ -174,7 +168,7 @@ const LoginSuccess: React.FC = () => {
               {certificates.map((cert, index) => (
                 <div className="certificate-card" key={index}>
                   <div className="certificate-icons">
-                    <img src="../../src/assets/cert.png" />
+                    <img src={certIcon} alt="" />
                   </div>
                   <div className="certificate-container">{cert.name}</div>
                   <div className="certificate-subcontainer">{cert.agency}</div>

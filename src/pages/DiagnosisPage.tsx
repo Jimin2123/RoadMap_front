@@ -7,6 +7,7 @@ import DiagnosisStart from '../components/Diagnosis/DiagnosisStart';
 import DiagnosisView from '../components/Diagnosis/DiagnosisView';
 import { startDiagnosis, resetDiagnosis } from '../store/slices/diagnosisSlice';
 import { RootState, AppDispatch } from '../store/store';
+import { useLatestDiagnosis } from '../hooks/useLatestDiagnosis';
 
 /**
  * DiagnosisPage - Main diagnosis page that orchestrates the diagnosis flow.
@@ -20,6 +21,8 @@ const DiagnosisPage = () => {
   const dispatch: AppDispatch = useDispatch();
   const { status, result, error, profileNotFound } = useSelector((state: RootState) => state.diagnosis);
 
+  const { isLoadingLatest } = useLatestDiagnosis();
+
   const handleStartDiagnosis = () => {
     dispatch(startDiagnosis());
   };
@@ -31,7 +34,11 @@ const DiagnosisPage = () => {
   const renderContent = () => {
     // Show diagnosis results if succeeded
     if (status === 'succeeded' && result) {
-      return <DiagnosisView result={result} />;
+      return <DiagnosisView result={result} onRestart={handleStartDiagnosis} />;
+    }
+
+    if (isLoadingLatest) {
+      return <p className={styles.noData}>진단 결과를 불러오는 중...</p>;
     }
 
     // Default view: show the start button

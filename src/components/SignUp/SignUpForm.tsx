@@ -108,6 +108,7 @@ const SignUpForm: React.FC = () => {
         addressJibun: data.jibunAddress,
         regionCity: data.sigungu,
         zonecode: data.zonecode,
+        sigunguCode: data.sigunguCode,
       },
     }));
   };

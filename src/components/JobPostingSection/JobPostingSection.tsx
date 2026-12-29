@@ -66,13 +66,14 @@ const JobPostingSection: React.FC = () => {
               experience={job.position?.experienceLevel?.name || ''}
               education={educationLevelMap[job.position?.requiredEducationLevel?.name] || ''}
               url={job.url || ''}
+              expirationTimestamp={job.expirationTimestamp}
+              closeTypeCode={job.closeType?.code}
+              salary={job.salary?.name}
+              industry={job.position?.industry?.name}
+              jobType={job.position?.jobType?.name}
             />
           );
         })}
-        {jobList.length > 0 &&
-          Array.from({ length: (3 - (jobList.length % 3)) % 3 }).map((_, i) => (
-            <div key={`dummy-${i}`} className="job-card dummy" />
-          ))}
       </div>
 
       <div className="pagination">

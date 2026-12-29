@@ -6,6 +6,8 @@ import Header from '../layouts/Header';
 import Footer from '../layouts/Footer';
 import styles from '../styles/MatchingPage.module.css';
 import { RootState } from '../store/store';
+import { useBookmarks } from '../hooks/useBookmarks';
+import { useLatestDiagnosis } from '../hooks/useLatestDiagnosis';
 import { JobRecommendationResponse } from '../types/interfaces/diagnosis/response/JobRecommendationResponse';
 
 // 스켈레톤 UI 컴포넌트: 데이터 로딩 중에 보여줄 카드 형태의 UI입니다.
@@ -37,25 +39,17 @@ const MatchingPage: React.FC = () => {
 
   const [jobs, setJobs] = useState<JobRecommendationResponse[]>([]);
   const [loading, setLoading] = useState(true);
-  const [bookmarks, setBookmarks] = useState<string[]>(() => {
-    // 1. 페이지 로드 시 localStorage에서 북마크 데이터를 가져와 초기 상태로 설정합니다.
-    try {
-      const savedBookmarks = localStorage.getItem('job_bookmarks');
-      return savedBookmarks ? JSON.parse(savedBookmarks) : [];
-    } catch (error) {
-      console.error('Failed to load bookmarks from localStorage', error);
-      return [];
-    }
-  });
+  const { isBookmarked, toggleBookmark } = useBookmarks();
+  const { isLoadingLatest } = useLatestDiagnosis();
   const [showBookmarkedOnly, setShowBookmarkedOnly] = useState(false);
-  const [currentPage, setCurrentPage] = useState(1);
+  const [selectedPage, setSelectedPage] = useState(1);
 
   const ITEMS_PER_PAGE = 6;
   const VISIBLE_PAGE_COUNT = 5;
 
   // 3. Redux Store에서 데이터 가져오기
   useEffect(() => {
-    if (status === 'loading') {
+    if (status === 'loading' || isLoadingLatest) {
       setLoading(true);
     } else {
       // 약간의 로딩 효과를 주어 자연스럽게 전환 (선택 사항)
@@ -69,16 +63,7 @@ const MatchingPage: React.FC = () => {
       }, 500);
       return () => clearTimeout(timer);
     }
-  }, [result, status]);
-
-  // 2. 북마크 상태가 변경될 때마다 localStorage에 저장합니다.
-  useEffect(() => {
-    try {
-      localStorage.setItem('job_bookmarks', JSON.stringify(bookmarks));
-    } catch (error) {
-      console.error('Failed to save bookmarks to localStorage', error);
-    }
-  }, [bookmarks]);
+  }, [result, status, isLoadingLatest]);
 
   const handleCardClick = (job: JobRecommendationResponse) => {
     if (job.url) {
@@ -91,41 +76,21 @@ const MatchingPage: React.FC = () => {
 
   const handleBookmarkClick = (e: React.MouseEvent, job: JobRecommendationResponse) => {
     e.stopPropagation(); // 카드 클릭 이벤트가 부모로 전파되는 것을 방지합니다.
-    const jobId = job.jobId;
-
-    setBookmarks((prev) => {
-      const newBookmarks = prev.includes(jobId) ? prev.filter((id) => id !== jobId) : [...prev, jobId];
-      return newBookmarks;
-    });
-
-    // 상세 정보 저장 로직 추가
-    try {
-      const savedDetails = localStorage.getItem('bookmarked_jobs_details');
-      let details: JobRecommendationResponse[] = savedDetails ? JSON.parse(savedDetails) : [];
-
-      if (details.some((item) => item.jobId === jobId)) {
-        details = details.filter((item) => item.jobId !== jobId);
-      } else {
-        details.push(job);
-      }
-      localStorage.setItem('bookmarked_jobs_details', JSON.stringify(details));
-    } catch (error) {
-      console.error('Failed to update bookmarked job details', error);
-    }
-
-    console.log(`채용 공고 ${jobId} 북마크 상태 변경`);
+    toggleBookmark(job);
   };
 
   // 북마크 필터링 로직
-  const filteredJobs = showBookmarkedOnly ? jobs.filter((job) => bookmarks.includes(job.jobId)) : jobs;
+  const filteredJobs = showBookmarkedOnly ? jobs.filter((job) => isBookmarked(job.jobId)) : jobs;
 
   // 페이지네이션 로직
   const totalPages = Math.ceil(filteredJobs.length / ITEMS_PER_PAGE);
+  // 필터나 북마크 해제로 페이지가 줄면 마지막 페이지를 보여줍니다.
+  const currentPage = Math.min(selectedPage, Math.max(totalPages, 1));
   const paginatedJobs = filteredJobs.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE);
 
   const handlePageChange = (page: number) => {
     if (page >= 1 && page <= totalPages) {
-      setCurrentPage(page);
+      setSelectedPage(page);
       window.scrollTo(0, 0); // 페이지 변경 시 맨 위로 스크롤
     }
   };
@@ -150,7 +115,10 @@ const MatchingPage: React.FC = () => {
             <input
               type="checkbox"
               checked={showBookmarkedOnly}
-              onChange={() => setShowBookmarkedOnly(!showBookmarkedOnly)}
+              onChange={() => {
+                setShowBookmarkedOnly(!showBookmarkedOnly);
+                setSelectedPage(1);
+              }}
               className={styles.filterCheckbox}
             />
             북마크한 항목만 보기
@@ -182,7 +150,7 @@ const MatchingPage: React.FC = () => {
                     onClick={(e) => handleBookmarkClick(e, job)}
                     aria-label="북마크"
                   >
-                    {bookmarks.includes(job.jobId) ? <FaBookmark /> : <FaRegBookmark />}
+                    {isBookmarked(job.jobId) ? <FaBookmark /> : <FaRegBookmark />}
                   </button>
                   <span className={styles.rankBadge}>Top {index + 1 + (currentPage - 1) * ITEMS_PER_PAGE}</span>
                 </div>

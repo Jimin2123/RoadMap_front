@@ -1,9 +1,9 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
-import { LoginRequestDTO } from '../types/interfaces/request/LoginRequest';
+import { LoginRequest } from '../types/interfaces/auth/request/LoginRequest';
 import { initializeAuthService, loginService, logoutService, refreshTokenService } from '../services/authService';
 import { AxiosError } from 'axios';
 
-export const login = createAsyncThunk('auth/login', async (credentials: LoginRequestDTO, thunkAPI) => {
+export const login = createAsyncThunk('auth/login', async (credentials: LoginRequest, thunkAPI) => {
   try {
     const accessToken = await loginService(credentials);
     return accessToken;
@@ -53,5 +53,6 @@ export const logoutThunk = createAsyncThunk('auth/logout', async (_, thunkAPI) =
     if (error.response && error.response.data) {
       return thunkAPI.rejectWithValue(error.response.data.message);
     }
+    return thunkAPI.rejectWithValue('로그아웃 요청에 실패했습니다.');
   }
 });

@@ -7,8 +7,7 @@ export const getPolicyListServiceForMember = async (): Promise<YouthPolicyListRe
   return response.data;
 };
 
-export const getPolicyListService = async (page: number): Promise<YouthPolicyListResponse> => {
-  const response = await axiosInstance.get<YouthPolicyListResponse>(`/api/v1/policy?page=${page}`);
-  console.log('정책 목록 불러오기 성공:', response.data);
+export const getPolicyListService = async (page: number, size: number): Promise<YouthPolicyListResponse> => {
+  const response = await axiosInstance.get<YouthPolicyListResponse>(`/api/v1/policy?page=${page}&size=${size}`);
   return response.data;
 };
