@@ -37,3 +37,10 @@ export const filterWholeAreas = (rawLocation: string): string => {
   const firstPart = extractedParts[0];
   return uniqueParts.size > 1 ? `${firstPart} 외` : firstPart;
 };
+
+/** 근무지가 한 곳이면 '경기 > 수원시 영통구' 를 '경기 수원시' 로 줄인다. 여러 곳이면 null */
+export const toShortLocation = (rawLocation: string): string | null => {
+  if (!rawLocation || rawLocation.includes(',') || rawLocation.includes('전체')) return null;
+  const [region, district = ''] = rawLocation.replace(/&gt;/g, '>').split('>');
+  return `${region.trim()} ${district.trim().split(' ')[0]}`.trim();
+};

@@ -1,10 +1,10 @@
-import { JobRecommendationResponse } from '../types/interfaces/diagnosis/response/JobRecommendationResponse';
+import { BookmarkedJob } from '../types/interfaces/bookmark/BookmarkedJob';
 
 // 비회원 북마크 키. 회원별로 나누기 전에 저장된 북마크도 이 키에 있습니다.
 const GUEST_KEY = 'bookmarked_jobs_details';
 const keyOf = (memberId?: number) => (memberId ? `${GUEST_KEY}:${memberId}` : GUEST_KEY);
 
-const read = (key: string): JobRecommendationResponse[] => {
+const read = (key: string): BookmarkedJob[] => {
   try {
     const saved = JSON.parse(localStorage.getItem(key) ?? '[]');
     return Array.isArray(saved) ? saved : [];
@@ -14,7 +14,7 @@ const read = (key: string): JobRecommendationResponse[] => {
   }
 };
 
-export const saveBookmarks = (memberId: number | undefined, jobs: JobRecommendationResponse[]): void => {
+export const saveBookmarks = (memberId: number | undefined, jobs: BookmarkedJob[]): void => {
   try {
     localStorage.setItem(keyOf(memberId), JSON.stringify(jobs));
   } catch (error) {
@@ -23,7 +23,7 @@ export const saveBookmarks = (memberId: number | undefined, jobs: JobRecommendat
 };
 
 /** 비회원으로 저장한 북마크가 있으면 로그인한 회원에게 옮긴 뒤 돌려줍니다. */
-export const loadBookmarks = (memberId?: number): JobRecommendationResponse[] => {
+export const loadBookmarks = (memberId?: number): BookmarkedJob[] => {
   const own = read(keyOf(memberId));
   if (!memberId) return own;
 

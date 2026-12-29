@@ -1,84 +1,174 @@
-.job-card {
-  width: 250px;
-  padding: var(--font-size-base);
-  height: 200px;
-  border: 1px solid var(--border-color);
-  border-radius: var(--spacing-small);
-  background-color: var(--white-color);
-  position: relative;
-  box-shadow: var(--shadow-medium);
-  transition: transform 0.2s ease;
-}
-
-.job-card:hover {
-  transform: translateY(-5px);
-}
-
-.favorite-button {
-  position: absolute;
-  top: var(--spacing-small);
-  right: var(--spacing-small);
-  background: none;
-  border: none;
-  cursor: pointer;
-  font-size: var(--font-size-large);
-  z-index: 1;
-  color: var(--icon-color);
-  transition: transform 0.2s ease;
-  margin-left: auto; /* 오른쪽 정렬 */
-}
-
-.job-card-image {
-  width: 200px;
-  height: 50px; /* 고정 높이 */
-  border-radius: var(--border-radius-medium);
-  background-size: cover; /* 이미지를 채움 */
-  background-position: center; /* 중앙 정렬 */
-  background-repeat: no-repeat;
-  margin-bottom: var(--spacing-medium);
-}
-
-.favorite-button:hover {
-  transform: scale(1.1);
-}
-
-.job-info {
+.card {
+  position: relative; /* 제목 링크를 카드 전체로 넓히는 기준 */
   display: flex;
   flex-direction: column;
-  gap: 4px; /* 섹션 사이 간격 적당히 */
-  height: 150px; /* 이미지(50px) + 마진(12px) 제외한 남은 공간 예시 */
-  justify-content: space-between; /* 섹션 사이를 균등하게 띄움 */
+  padding: var(--spacing-large);
+  box-sizing: border-box;
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-large);
+  background-color: var(--white-color);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
-.job-info > div {
-  height: 40px; /* 각 섹션 고정 높이 */
+.card:hover {
+  border-color: var(--primary-color);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
-.job-title-section .job-title {
-  font-size: var(--font-size-base);
-  font-weight: bold;
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-medium);
+}
+
+.companyInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.company,
+.industry {
+  margin: 0;
+  font-size: var(--font-size-small);
+  font-weight: 600;
+  line-height: 1.4;
   color: var(--text-color);
-
-  display: -webkit-box;
-  -webkit-line-clamp: 2; /* 최대 2줄 */
-  line-clamp: 2; /* 표준 속성 추가 */
-  -webkit-box-orient: vertical;
+  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: normal;
 }
 
-.job-company-section .job-company {
-  font-size: var(--font-size-small);
+.industry {
+  font-size: 13px;
+  font-weight: 400;
   color: var(--text-color-light);
 }
 
-.job-details-section {
-  font-size: var(--font-size-small);
-  color: var(--text-color-lighter);
-  line-height: 24px;
+.bookmark {
+  position: relative;
+  z-index: 1; /* 카드 전체 링크보다 위 */
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin-right: -8px;
+  padding: 0;
+  border: none;
+  border-radius: var(--border-radius-medium);
+  background: none;
+  font-size: 18px;
+  color: #8a8f98;
+  cursor: pointer;
+}
+
+.bookmark:hover {
+  background-color: #f3f5f7;
+}
+
+.bookmarked {
+  color: var(--primary-color);
+}
+
+.title {
+  margin: 14px 0 8px;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--text-color);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.title a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--border-radius-large);
+}
+
+.title a:focus-visible {
+  outline: none;
+}
+
+.title a:focus-visible::after,
+.bookmark:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+/* 태그는 항상 한 줄. 자리가 모자란 태그는 잘리지 않고 통째로 숨는다 */
+.conditions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  height: 26px;
+  margin: 4px 0 71px; /* 태그 아래 본문 두 줄 자리를 비워 둔다 */
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+}
+
+.conditions li {
+  height: 26px;
+  padding: 0 8px;
+  box-sizing: border-box;
+  border-radius: var(--border-radius-small);
+  background-color: #eaf3ff;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 26px;
+  color: var(--primary-color-dark);
   white-space: nowrap;
 }
-.star-icon {
-  color: #ffd700;
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-small);
+  margin-top: auto; /* 제목 줄 수가 달라도 급여 줄은 카드 아래에 맞춘다 */
+  padding-top: 14px;
+  border-top: 1px solid #eceef1;
+}
+
+.salary {
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--primary-color-dark);
+}
+
+.deadline {
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-color-light);
+}
+
+.urgent {
+  font-weight: 700;
+  color: #d92d20;
+}
+
+@media (max-width: 480px) {
+  .card {
+    padding: 18px 16px;
+  }
+
+  .conditions {
+    gap: 4px;
+  }
+
+  .conditions li {
+    padding: 0 6px;
+  }
 }

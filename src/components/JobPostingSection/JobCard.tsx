@@ -1,7 +1,9 @@
 import React from 'react';
 import styles from './JobCard.module.css';
 import { FaBookmark, FaRegBookmark } from 'react-icons/fa';
-import { filterWholeAreas } from '../../utils/locationUtils';
+import CompanyLogo from '../CompanyLogo/CompanyLogo';
+import { getConditionTags } from '../../utils/jobConditions';
+import { formatDeadline } from '../../utils/deadlineUtils';
 import { useBookmarks } from '../../hooks/useBookmarks';
 
 interface JobCardProps {
@@ -13,6 +15,11 @@ interface JobCardProps {
   education: string;
   companyLogoUrl: string;
   url: string;
+  expirationTimestamp?: string;
+  closeTypeCode?: string;
+  salary?: string;
+  industry?: string;
+  jobType?: string;
 }
 
 const JobCard: React.FC<JobCardProps> = ({
@@ -24,14 +31,16 @@ const JobCard: React.FC<JobCardProps> = ({
   education,
   companyLogoUrl,
   url,
+  expirationTimestamp,
+  closeTypeCode,
+  salary,
+  industry,
+  jobType,
 }) => {
   const { isBookmarked, toggleBookmark } = useBookmarks();
   const isFavorited = isBookmarked(jobId);
 
-  const toggleFavorite = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-
+  const toggleFavorite = () => {
     toggleBookmark({
       jobId,
       title: jobTitle,
@@ -43,42 +52,57 @@ const JobCard: React.FC<JobCardProps> = ({
       educationLevel: education,
       jobCode: '',
       jobName: '',
-      salary: '',
-      expirationTimestamp: '',
+      salary: salary ?? '',
+      expirationTimestamp: expirationTimestamp ?? null,
+      closeTypeCode,
+      industry,
+      jobType,
       recommendationReason: '메인 페이지 관심 등록',
       matchScore: 0,
     });
   };
 
-  // 필터링된 location 생성
-  const filteredLocation = filterWholeAreas(location);
+  const conditions = getConditionTags({ location, experience, education, jobType });
+  const deadline = formatDeadline(expirationTimestamp, closeTypeCode);
 
   return (
-    <a href={url} target="_blank" rel="noopener noreferrer">
-      <div className={styles['job-card']}>
-        <div className={styles['job-card-top']}>
-          <div className={styles['job-card-image']} style={{ backgroundImage: `url(${companyLogoUrl})` }} />
-          <button className={styles['favorite-button']} onClick={toggleFavorite}>
-            {isFavorited ? (
-              <FaBookmark className={styles['star-icon']} />
-            ) : (
-              <FaRegBookmark className={styles['icon']} />
-            )}
-          </button>
+    <article className={styles.card}>
+      <div className={styles.header}>
+        <CompanyLogo company={company} logoUrl={companyLogoUrl} />
+        <div className={styles.companyInfo}>
+          <p className={styles.company}>{company}</p>
+          {industry && <p className={styles.industry}>{industry}</p>}
         </div>
-        <div className={styles['job-info']}>
-          <div className={styles['job-title-section']}>
-            <h3 className={styles['job-title']}>{jobTitle}</h3>
-          </div>
-          <div className={styles['job-company-section']}>
-            <p className={styles['job-company']}>{company}</p>
-          </div>
-          <div className={styles['job-details-section']}>
-            <span>{filteredLocation || location}</span> | <span>{experience}</span> | <span>{education}</span>
-          </div>
-        </div>
+        <button
+          type="button"
+          className={`${styles.bookmark} ${isFavorited ? styles.bookmarked : ''}`}
+          onClick={toggleFavorite}
+          aria-pressed={isFavorited}
+          aria-label={`${jobTitle} 북마크`}
+        >
+          {isFavorited ? <FaBookmark /> : <FaRegBookmark />}
+        </button>
       </div>
-    </a>
+
+      <h3 className={styles.title}>
+        <a href={url} target="_blank" rel="noopener noreferrer">
+          {jobTitle}
+        </a>
+      </h3>
+
+      <ul className={styles.conditions}>
+        {conditions.map((condition) => (
+          <li key={condition}>{condition}</li>
+        ))}
+      </ul>
+
+      <div className={styles.footer}>
+        <span className={styles.salary}>{salary}</span>
+        {deadline && (
+          <span className={`${styles.deadline} ${deadline.isUrgent ? styles.urgent : ''}`}>{deadline.label}</span>
+        )}
+      </div>
+    </article>
   );
 };
 
