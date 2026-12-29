@@ -1,0 +1,321 @@
+.page {
+  width: 100%;
+  margin-top: var(--spacing-large);
+  padding: 36px 40px 48px;
+  box-sizing: border-box;
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-large);
+}
+
+.intro h1 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--text-color);
+}
+
+.intro p {
+  margin: 8px 0 0;
+  font-size: 15px;
+  color: var(--text-color-light);
+}
+
+.group {
+  margin-top: 40px;
+}
+
+.group h2 {
+  margin: 0;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--text-color);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text-color);
+}
+
+.group h2 span {
+  margin-left: 2px;
+  color: var(--primary-color);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  position: relative; /* 제목 링크를 줄 전체로 넓히는 기준 */
+  display: grid;
+  grid-template-columns: 124px minmax(0, 1fr) auto 40px;
+  grid-template-areas: 'deadline body salary remove';
+  align-items: center;
+  column-gap: 20px;
+  padding: 22px 8px;
+  border-bottom: 1px solid #eceef1;
+}
+
+.row:hover {
+  background-color: #f6faff;
+}
+
+.deadline {
+  grid-area: deadline;
+}
+
+.deadline p {
+  margin: 0;
+}
+
+.dDay {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text-color);
+  font-variant-numeric: tabular-nums;
+}
+
+.urgent {
+  color: #d92d20;
+}
+
+.date {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-color-light);
+}
+
+.deadlineText {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-color-light);
+}
+
+.body {
+  grid-area: body;
+  min-width: 0;
+}
+
+.company {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.companyName {
+  min-width: 0;
+  font-size: var(--font-size-small);
+  font-weight: 500;
+  color: var(--text-color-light);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.jobTitle {
+  margin: 8px 0 10px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--text-color);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.jobTitle a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.row:hover .jobTitle a {
+  color: var(--primary-color-dark);
+}
+
+.jobTitle a:focus-visible {
+  outline: none;
+}
+
+.jobTitle a:focus-visible::after,
+.remove:focus-visible,
+.undo button:focus-visible,
+.emptyActions a:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+/* 태그는 항상 한 줄. 자리가 모자란 태그는 통째로 숨는다 */
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  height: 26px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+}
+
+.tags li {
+  height: 26px;
+  padding: 0 8px;
+  border-radius: var(--border-radius-small);
+  background-color: #eaf3ff;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 26px;
+  color: var(--primary-color-dark);
+  white-space: nowrap;
+}
+
+.salary {
+  grid-area: salary;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--primary-color-dark);
+  white-space: nowrap;
+}
+
+.remove {
+  grid-area: remove;
+  position: relative;
+  z-index: 1; /* 줄 전체 링크보다 위 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: var(--border-radius-medium);
+  background: none;
+  font-size: 18px;
+  color: var(--primary-color);
+  cursor: pointer;
+}
+
+.remove:hover {
+  background-color: #e3efff;
+}
+
+.closed .dDay,
+.closed .jobTitle,
+.closed .salary {
+  color: #767b84;
+}
+
+.closed .tags li {
+  background-color: #f3f4f6;
+  color: #5f6570;
+}
+
+.empty {
+  padding: 72px 0 56px;
+  text-align: center;
+}
+
+.empty h2 {
+  margin: 0;
+  font-size: 20px;
+  color: var(--text-color);
+}
+
+.empty p {
+  margin: 10px 0 28px;
+  font-size: 15px;
+  color: var(--text-color-light);
+  word-break: keep-all;
+}
+
+.emptyActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.emptyActions a {
+  padding: 12px 20px;
+  border: 1px solid var(--primary-color);
+  border-radius: var(--border-radius-medium);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.primaryLink {
+  background-color: var(--primary-color);
+  color: var(--white-color);
+}
+
+.secondaryLink {
+  color: var(--primary-color);
+}
+
+.undoArea {
+  position: sticky;
+  bottom: 20px;
+  z-index: 2;
+}
+
+.undo {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: fit-content;
+  margin: 24px auto 0;
+  padding: 10px 10px 10px 20px;
+  border-radius: var(--border-radius-medium);
+  background-color: var(--text-color);
+  font-size: var(--font-size-small);
+  color: var(--white-color);
+}
+
+.undo button {
+  padding: 8px 12px;
+  border: none;
+  border-radius: var(--border-radius-small);
+  background: none;
+  font: inherit;
+  font-weight: 700;
+  color: #8cc4ff;
+  cursor: pointer;
+}
+
+.undo button:hover {
+  background-color: #4a4a4a;
+}
+
+@media (max-width: 768px) {
+  .page {
+    padding: 24px 16px 32px;
+  }
+
+  .intro h1 {
+    font-size: 24px;
+  }
+
+  .row {
+    grid-template-columns: minmax(0, 1fr) 40px;
+    grid-template-areas:
+      'deadline remove'
+      'body body'
+      'salary salary';
+    row-gap: 10px;
+    padding: 18px 0;
+  }
+
+  .deadline {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .dDay {
+    font-size: 20px;
+  }
+
+  .jobTitle {
+    font-size: 17px;
+  }
+}

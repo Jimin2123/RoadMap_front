@@ -66,9 +66,9 @@ const MainPage: React.FC = () => {
           />
           <ServiceCard
             imageUrl="/icons/service5.svg"
-            serviceName="나의 관심기업 리스트"
-            serviceDescription="사용자가 등록해둔 관심 기업 리스트를 보여줍니다."
-            link="/interested-companies"
+            serviceName="관심 채용 공고"
+            serviceDescription="저장한 채용 공고를 마감일 순으로 볼 수 있습니다."
+            link="/bookmarks"
           />
         </div>
         <div className={styles['job-posting-section']}>

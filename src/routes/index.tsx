@@ -1,4 +1,4 @@
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import MainPage from '../pages/MainPage';
 import LoginPage from '../pages/LoginPage';
 import SettingsPage from '../pages/SettingsPage';
@@ -8,7 +8,7 @@ import PolicyPage from '../pages/PolicyPage';
 import DiagnosisPage from '../pages/DiagnosisPage';
 import MatchingPage from '../pages/MatchingPage';
 import ProtectedRoute from './ProtectedRoute';
-import InterestedCompaniesPage from '../pages/InterestedCompaniesPage';
+import BookmarkedJobsPage from '../pages/BookmarkedJobsPage';
 
 const AppRoutes = () => {
   return (
@@ -49,13 +49,15 @@ const AppRoutes = () => {
         }
       />
       <Route
-        path="/interested-companies"
+        path="/bookmarks"
         element={
           <ProtectedRoute>
-            <InterestedCompaniesPage />
+            <BookmarkedJobsPage />
           </ProtectedRoute>
         }
       />
+      {/* 예전 주소로 들어와도 열리게 한다 */}
+      <Route path="/interested-companies" element={<Navigate to="/bookmarks" replace />} />
       <Route path="/policy" element={<PolicyPage />} /> {/* 정책 페이지 */}
       <Route path="*" element={<MainPage />} /> {/* 잘못된 경로는 메인 페이지로 리다이렉트 */}
     </Routes>
